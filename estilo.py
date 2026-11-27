@@ -1,14 +1,17 @@
 """
-Apariencia de la calculadora: colores, hoja de estilo, textos con emojis y piezas
+Apariencia de la calculadora: paleta minimalista, hoja de estilo, textos con emojis y piezas
 reutilizables de la interfaz.
+
+Paleta: blanco y grises muy claros como base; un solo acento cian eléctrico (#00A6D6) para lo
+importante (ruta elegida, botón principal, selección) y ámbar (#F5A524) solo para el costo.
 """
 
 import re
 import threading
 
-from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtCore import QObject, Qt, Signal, Slot
 from PySide6.QtGui import QColor, QPalette
-from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout
+from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QLabel
 
 
 class Ejecutor(QObject):
@@ -34,64 +37,136 @@ class Ejecutor(QObject):
 
 
 C = {
-    "fondo": "#eef2f7", "tarjeta": "#ffffff", "texto": "#1f2937", "suave": "#64748b",
-    "borde": "#d5dce6", "primario": "#2563eb", "primario_osc": "#1d4ed8", "seleccion": "#dbeafe",
-    "verde": "#16a34a", "rojo": "#dc2626", "aviso_fondo": "#fef3c7", "aviso_texto": "#92400e",
+    "fondo": "#F4F6F8",          # fondo de la ventana (casi no se ve: el mapa lo cubre)
+    "superficie": "#FFFFFF",     # panel y tarjetas
+    "suave": "#F2F5F8",          # campos, zonas secundarias
+    "borde": "#E3E8EE",
+    "texto": "#16202B",
+    "texto2": "#5F6B7A",         # texto secundario
+    "tenue": "#98A3B0",          # pistas, íconos apagados
+    "acento": "#00A6D6",         # cian eléctrico: lo importante
+    "acento_osc": "#0088B0",
+    "acento_suave": "#E2F5FB",
+    "ambar": "#F5A524",          # solo para el costo
+    "ambar_suave": "#FFF4DE",
+    "ambar_texto": "#8A5700",
+    "verde": "#12A150",
+    "verde_suave": "#E5F6EC",
+    "rojo": "#E5484D",
+    "rojo_suave": "#FDECEC",
 }
 
 ESTILO = f"""
-QWidget {{ font-size: 15px; color: {C['texto']}; }}
-QMainWindow, QScrollArea, QWidget#panel {{ background: {C['fondo']}; }}
-QFrame#tarjeta {{ background: {C['tarjeta']}; border: 1px solid {C['borde']}; border-radius: 16px; }}
-QLabel#titulo {{ font-size: 26px; font-weight: 800; }}
-QLabel#subtitulo {{ color: {C['suave']}; font-size: 15px; }}
-QLabel#paso {{ font-size: 19px; font-weight: 800; color: {C['primario']}; }}
-QLabel#pregunta {{ font-weight: 700; margin-top: 6px; }}
-QLabel#ayuda {{ color: {C['suave']}; font-size: 13px; }}
-QLabel#aviso {{ background: {C['aviso_fondo']}; color: {C['aviso_texto']}; border-radius: 10px; padding: 10px; }}
-QLabel#vacio {{ color: {C['suave']}; font-style: italic; padding: 8px; }}
-QLabel#estado {{ color: {C['primario']}; font-weight: 600; }}
-QPushButton {{ background: white; border: 1px solid {C['borde']}; border-radius: 10px; padding: 8px 14px; }}
-QPushButton:hover {{ border: 1px solid {C['primario']}; }}
-QPushButton#opcion {{ padding: 8px 4px; font-size: 14px; }}
-QPushButton#opcion:checked {{ background: {C['seleccion']}; border: 2px solid {C['primario']}; font-weight: 700; }}
-QPushButton#principal {{ background: {C['primario']}; color: white; border: none; border-radius: 12px;
-                         font-size: 19px; font-weight: 800; padding: 16px; }}
-QPushButton#principal:hover {{ background: {C['primario_osc']}; }}
-QPushButton#principal:disabled {{ background: #94a3b8; }}
-QPushButton#contador {{ font-size: 22px; font-weight: 700; min-width: 44px; min-height: 40px; padding: 0; }}
-QPushButton#mini {{ padding: 4px 10px; font-size: 14px; border-radius: 8px; min-width: 28px; }}
-QPushButton#letra {{ font-size: 17px; font-weight: 800; padding: 6px 12px; border-radius: 10px; }}
-QPushButton#lugar {{ background: #fff7ed; border: 1px solid #fed7aa; border-radius: 16px; padding: 6px 12px;
-                     font-weight: 600; text-align: left; }}
-QPushButton#lugar:hover {{ border: 1px solid #f97316; }}
-QPushButton#quitar_lugar {{ border: none; background: transparent; color: {C['suave']}; padding: 2px 6px;
-                            font-size: 14px; }}
-QPushButton#copiar {{ background: #25d366; color: white; border: none; border-radius: 12px; font-size: 16px;
-                      font-weight: 800; padding: 12px; }}
-QPushButton#copiar:hover {{ background: #1ebe5b; }}
-QLabel#ok {{ color: #15803d; font-weight: 600; }}
-QPushButton#enlace {{ border: none; background: transparent; color: {C['primario']}; text-align: left;
-                      padding: 4px 0; font-weight: 600; }}
-QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {{ background: white; border: 1px solid {C['borde']};
-    border-radius: 10px; padding: 8px 10px; min-height: 22px; }}
-QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {{ border: 2px solid {C['primario']}; }}
-QLineEdit#buscador {{ font-size: 16px; padding: 12px; }}
-QListView#sugerencias {{ background: white; border: 1px solid {C['borde']}; font-size: 15px; outline: 0; }}
-QListView#sugerencias::item {{ padding: 9px 8px; border-bottom: 1px solid #eef2f7; }}
-QListView#sugerencias::item:selected, QListView#sugerencias::item:hover {{ background: {C['seleccion']}; color: {C['texto']}; }}
-QFrame#punto {{ background: {C['fondo']}; border-radius: 10px; }}
-QFrame#dividir {{ background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; }}
-QLabel#cada_uno {{ font-size: 19px; color: #065f46; padding-left: 8px; }}
-QFrame#cifra {{ background: {C['fondo']}; border-radius: 12px; }}
-QLabel#cifra_valor {{ font-size: 23px; font-weight: 800; }}
-QLabel#cifra_titulo {{ color: {C['suave']}; font-size: 13px; }}
-QLabel#tramo {{ font-weight: 700; margin-top: 8px; }}
-QFrame#ruta {{ background: white; border: 1px solid {C['borde']}; border-radius: 12px; }}
-QFrame#ruta:hover {{ border: 1px solid {C['primario']}; }}
-QFrame#ruta_activa {{ background: {C['seleccion']}; border: 2px solid {C['primario']}; border-radius: 12px; }}
-QToolTip {{ background: {C['texto']}; color: white; border: none; padding: 6px; font-size: 13px; }}
-QSplitter::handle {{ background: {C['borde']}; }}
+QWidget {{ font-size: 14px; color: {C['texto']}; }}
+QMainWindow, QWidget#contenedor {{ background: {C['fondo']}; }}
+QFrame#panel {{ background: {C['superficie']}; border-radius: 18px; }}
+QScrollArea, QWidget#pagina {{ background: transparent; border: none; }}
+QScrollBar:vertical {{ background: transparent; width: 8px; margin: 4px 2px; }}
+QScrollBar::handle:vertical {{ background: #D5DCE4; border-radius: 3px; min-height: 30px; }}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+
+QLabel#marca {{ font-size: 16px; font-weight: 800; }}
+QLabel#titulo_pagina {{ font-size: 17px; font-weight: 800; }}
+QLabel#seccion {{ font-size: 12px; font-weight: 700; color: {C['texto2']}; letter-spacing: 0.5px; }}
+QLabel#ayuda {{ color: {C['texto2']}; font-size: 12px; }}
+QLabel#tenue {{ color: {C['tenue']}; font-size: 12px; }}
+QLabel#estado {{ color: {C['acento_osc']}; font-weight: 600; font-size: 13px; }}
+QLabel#error {{ color: {C['rojo']}; font-size: 13px; }}
+QLabel#aviso {{ background: {C['ambar_suave']}; color: {C['ambar_texto']}; border-radius: 10px;
+               padding: 8px 10px; font-size: 13px; }}
+QLabel#vacio {{ color: {C['texto2']}; font-size: 13px; padding: 6px 2px; }}
+
+QFrame#tarjeta {{ background: {C['superficie']}; border: 1px solid {C['borde']}; border-radius: 14px; }}
+QFrame#campos {{ background: {C['suave']}; border-radius: 14px; }}
+QLineEdit#campo {{ background: transparent; border: none; border-bottom: 1px solid {C['borde']};
+                  border-radius: 0; padding: 9px 4px; font-size: 15px; }}
+QLineEdit#campo:focus {{ border-bottom: 2px solid {C['acento']}; }}
+QLabel#icono_origen {{ color: {C['acento']}; font-size: 15px; }}
+QLabel#icono_destino {{ color: {C['rojo']}; font-size: 15px; }}
+QLabel#icono_parada {{ color: {C['texto2']}; font-size: 13px; }}
+
+QPushButton {{ background: {C['superficie']}; border: 1px solid {C['borde']}; border-radius: 10px;
+              padding: 7px 12px; }}
+QPushButton:hover {{ border-color: {C['acento']}; }}
+QPushButton:disabled {{ color: {C['tenue']}; }}
+QPushButton#icono {{ border: none; background: transparent; border-radius: 17px; font-size: 17px;
+                    min-width: 34px; min-height: 34px; padding: 0; }}
+QPushButton#icono:hover {{ background: {C['suave']}; }}
+QPushButton#enlace {{ border: none; background: transparent; color: {C['acento_osc']}; text-align: left;
+                     padding: 4px 2px; font-weight: 600; font-size: 13px; }}
+QPushButton#enlace:hover {{ text-decoration: underline; }}
+QPushButton#chip_vehiculo {{ background: {C['suave']}; border: none; border-radius: 18px; padding: 9px 14px;
+                            text-align: left; font-weight: 600; }}
+QPushButton#chip_vehiculo:hover {{ background: {C['acento_suave']}; }}
+QPushButton#opcion {{ background: {C['superficie']}; border: 1px solid {C['borde']}; border-radius: 12px;
+                     padding: 6px 2px; font-size: 13px; }}
+QPushButton#opcion:checked {{ background: {C['acento_suave']}; border: 2px solid {C['acento']}; font-weight: 700; }}
+QPushButton#segmento {{ background: transparent; border: none; border-radius: 9px; padding: 7px 10px;
+                       color: {C['texto2']}; font-weight: 600; }}
+QPushButton#segmento:checked {{ background: {C['superficie']}; color: {C['texto']}; }}
+QFrame#segmentos {{ background: {C['suave']}; border-radius: 11px; }}
+QPushButton#contador {{ border: none; background: {C['suave']}; border-radius: 16px; font-size: 18px;
+                       font-weight: 700; min-width: 32px; min-height: 32px; padding: 0; }}
+QPushButton#contador:hover {{ background: {C['acento_suave']}; }}
+QPushButton#principal {{ background: {C['acento']}; color: white; border: none; border-radius: 12px;
+                        font-size: 15px; font-weight: 700; padding: 11px; }}
+QPushButton#principal:hover {{ background: {C['acento_osc']}; }}
+QPushButton#principal:disabled {{ background: #9FD9EA; }}
+QPushButton#secundario {{ background: {C['suave']}; border: none; border-radius: 12px; font-weight: 600;
+                         padding: 11px; }}
+QPushButton#secundario:hover {{ background: {C['acento_suave']}; }}
+QPushButton#fila {{ background: transparent; border: none; border-radius: 10px; text-align: left;
+                   padding: 9px 8px; }}
+QPushButton#fila:hover {{ background: {C['suave']}; }}
+QPushButton#lugar {{ background: {C['suave']}; border: none; border-radius: 16px; padding: 7px 12px;
+                    font-weight: 600; }}
+QPushButton#lugar:hover {{ background: {C['acento_suave']}; }}
+
+QSpinBox, QDoubleSpinBox, QComboBox {{ background: {C['suave']}; border: 1px solid transparent;
+    border-radius: 10px; padding: 7px 10px; min-height: 20px; }}
+QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {{ border: 1px solid {C['acento']}; background: white; }}
+QSpinBox#numero {{ background: transparent; font-weight: 700; font-size: 15px; padding: 0; }}
+
+QListView#sugerencias {{ background: white; border: 1px solid {C['borde']}; border-radius: 10px;
+                        font-size: 14px; outline: 0; padding: 4px; }}
+QListView#sugerencias::item {{ padding: 9px 8px; border-radius: 8px; }}
+QListView#sugerencias::item:selected, QListView#sugerencias::item:hover {{
+    background: {C['acento_suave']}; color: {C['texto']}; }}
+
+QFrame#resumen {{ background: {C['superficie']}; border: 1px solid {C['borde']}; border-radius: 16px; }}
+QLabel#total {{ font-size: 30px; font-weight: 800; }}
+QLabel#total_icono {{ background: {C['ambar_suave']}; color: {C['ambar_texto']}; border-radius: 16px;
+                     font-size: 18px; min-width: 32px; max-width: 32px; min-height: 32px; max-height: 32px; }}
+QLabel#cifras {{ color: {C['texto2']}; font-size: 13px; }}
+QLabel#por_persona {{ font-size: 15px; }}
+QFrame#linea {{ background: {C['borde']}; min-height: 1px; max-height: 1px; border: none; }}
+
+QFrame#ruta {{ background: {C['superficie']}; border: 1px solid {C['borde']}; border-radius: 14px; }}
+QFrame#ruta:hover {{ border: 1px solid {C['acento']}; }}
+QFrame#ruta_activa {{ background: {C['acento_suave']}; border: 2px solid {C['acento']}; border-radius: 14px; }}
+QLabel#ruta_tiempo {{ font-size: 18px; font-weight: 800; }}
+QLabel#ruta_tiempo_activa {{ font-size: 18px; font-weight: 800; color: {C['acento_osc']}; }}
+QLabel#ruta_costo {{ font-size: 16px; font-weight: 800; }}
+QLabel#ruta_detalle {{ color: {C['texto2']}; font-size: 12px; }}
+QLabel#insignia_acento {{ background: {C['acento_suave']}; color: {C['acento_osc']}; border-radius: 8px;
+                         padding: 2px 7px; font-size: 11px; font-weight: 700; }}
+QLabel#insignia_verde {{ background: {C['verde_suave']}; color: {C['verde']}; border-radius: 8px;
+                        padding: 2px 7px; font-size: 11px; font-weight: 700; }}
+QLabel#insignia_ambar {{ background: {C['ambar_suave']}; color: {C['ambar_texto']}; border-radius: 8px;
+                        padding: 2px 7px; font-size: 11px; font-weight: 700; }}
+QLabel#insignia_gris {{ background: {C['suave']}; color: {C['texto2']}; border-radius: 8px;
+                       padding: 2px 7px; font-size: 11px; font-weight: 700; }}
+
+QFrame#viaje {{ background: {C['superficie']}; border: 1px solid {C['borde']}; border-radius: 14px; }}
+QFrame#viaje:hover {{ border: 1px solid {C['acento']}; }}
+QLabel#viaje_titulo {{ font-weight: 700; font-size: 14px; }}
+QLabel#viaje_costo {{ font-weight: 800; font-size: 15px; }}
+QLabel#traza {{ background: {C['suave']}; border-radius: 12px; padding: 10px 12px; font-size: 13px; }}
+
+QMenu {{ background: white; border: 1px solid {C['borde']}; border-radius: 10px; padding: 6px; }}
+QMenu::item {{ padding: 8px 16px; border-radius: 6px; }}
+QMenu::item:selected {{ background: {C['acento_suave']}; color: {C['texto']}; }}
+QToolTip {{ background: {C['texto']}; color: white; border: none; padding: 6px 8px; font-size: 12px; }}
 """
 
 EMOJI_VEHICULO = {"1": "🏍️", "2": "🚗", "3": "🚘", "4": "🚙", "5": "🛻", "6": "🚐", "7": "🚚", "8": "🚌"}
@@ -105,7 +180,7 @@ AYUDA_RUTA = {"1": "Mucho semáforo y tráfico", "2": "Un poco de todo", "3": "A
 UNIDAD_TEXTO = {"L": "litro", "m³": "m³", "kWh": "kWh"}
 UNIDAD_PLURAL = {"L": "litros", "m³": "m³", "kWh": "kWh"}
 
-EQUIPAJE = [("Poco (mochilas)", 10), ("Normal (maletas)", 40), ("Mucho (carga)", 120)]
+EQUIPAJE = [("Poco equipaje", 10), ("Maletas", 40), ("Mucha carga", 120)]
 KG_POR_PASAJERO = 75
 
 
@@ -118,31 +193,38 @@ def limpiar_layout(lay):
             limpiar_layout(item.layout())
 
 
-def etiqueta(texto, nombre=None, ajustar=True):
+def etiqueta(texto, nombre=None, ajustar=True, rica=False):
     lbl = QLabel(texto)
     if nombre:
         lbl.setObjectName(nombre)
     lbl.setWordWrap(ajustar)
+    if rica:
+        lbl.setTextFormat(Qt.RichText)
     return lbl
 
 
-def tarjeta(titulo):
-    marco = QFrame(objectName="tarjeta")
-    lay = QVBoxLayout(marco)
-    lay.setContentsMargins(18, 16, 18, 18)
-    lay.setSpacing(10)
-    lay.addWidget(etiqueta(titulo, "paso"))
-    return marco, lay
+def insignia(texto, color="acento"):
+    return QLabel(texto, objectName=f"insignia_{color}")
 
 
-class OpcionRuta(QFrame):
-    elegida = Signal()
+def sombra(widget, intensidad=0.16, radio=28):
+    efecto = QGraphicsDropShadowEffect(widget)
+    efecto.setBlurRadius(radio)
+    efecto.setOffset(0, 4)
+    efecto.setColor(QColor(16, 24, 40, round(255 * intensidad)))
+    widget.setGraphicsEffect(efecto)
+
+
+class Clicable(QFrame):
+    """Marco que responde a un clic (tarjetas de ruta y de viaje)."""
+    clic = Signal()
 
     def mousePressEvent(self, evento):
-        self.elegida.emit()
+        if evento.button() == Qt.LeftButton:
+            self.clic.emit()
 
 
-ESCALAS_LETRA = (0.9, 1.0, 1.15, 1.3, 1.5)  # tamaños que se eligen con los botones A− / A+
+ESCALAS_LETRA = (0.9, 1.0, 1.15, 1.3, 1.5)  # tamaños de letra que se eligen en el menú
 
 
 def estilo_escalado(escala=1.0):
@@ -155,11 +237,11 @@ def aplicar_tema_claro(app, escala=1.0):
     app.setStyle("Fusion")
     p = QPalette()
     for rol, color in ((QPalette.Window, C["fondo"]), (QPalette.WindowText, C["texto"]),
-                       (QPalette.Base, "#ffffff"), (QPalette.AlternateBase, C["fondo"]),
+                       (QPalette.Base, "#ffffff"), (QPalette.AlternateBase, C["suave"]),
                        (QPalette.Text, C["texto"]), (QPalette.Button, "#ffffff"),
-                       (QPalette.ButtonText, C["texto"]), (QPalette.Highlight, C["primario"]),
+                       (QPalette.ButtonText, C["texto"]), (QPalette.Highlight, C["acento"]),
                        (QPalette.HighlightedText, "#ffffff"), (QPalette.ToolTipBase, C["texto"]),
-                       (QPalette.ToolTipText, "#ffffff"), (QPalette.PlaceholderText, "#94a3b8")):
+                       (QPalette.ToolTipText, "#ffffff"), (QPalette.PlaceholderText, C["tenue"])):
         p.setColor(rol, QColor(color))
     app.setPalette(p)
     app.setStyleSheet(estilo_escalado(escala))

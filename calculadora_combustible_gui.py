@@ -27,17 +27,36 @@ Servicios gratis y sin llave:
 Opcional: con una API key de Google Maps (menú "Google Maps") usa el mapa y las rutas de Google.
 """
 
+import logging
 import sys
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
 from estilo import aplicar_tema_claro
+from servicios import CARPETA_DATOS
 from ventana import Ventana
 
 
+def configurar_registro():
+    """Registro técnico (registro.log en la carpeta de datos): errores de conexión, precios y viajes."""
+    try:
+        CARPETA_DATOS.mkdir(parents=True, exist_ok=True)
+        manejador = RotatingFileHandler(CARPETA_DATOS / "registro.log", maxBytes=500_000, backupCount=2,
+                                        encoding="utf-8")
+    except OSError:
+        return
+    manejador.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s", "%Y-%m-%d %H:%M:%S"))
+    registro = logging.getLogger("calculadora")
+    registro.setLevel(logging.INFO)
+    registro.addHandler(manejador)
+    registro.info("Calculadora de viaje iniciada")
+
+
 def main():
+    configurar_registro()
     app = QApplication(sys.argv)
     app.setApplicationName("Calculadora de viaje")
     icono = Path(__file__).with_name("icono.png")

@@ -174,25 +174,67 @@ class Precios(unittest.TestCase):
                                    {"nombre_corto": "97", "precio": "0"}]},
                  {"latitud": None, "longitud": "-70.6", "combustibles": []}]
         self.assertEqual(servicios._resumir_estaciones(crudo),
-                         [{"lat": -33.4, "lon": -70.6, "comuna": "X", "precios": {"93": 1686.0}}])
+                         [{"lat": -33.4, "lon": -70.6, "comuna": "X", "direccion": "", "precios": {"93": 1686.0}}])
+
+    def test_bencineras_cerca_de_la_ruta_de_la_mas_barata_a_la_mas_cara(self):
+        estaciones = [
+            {"lat": -33.4400, "lon": -70.6500, "comuna": "A", "direccion": "Cerca cara", "precios": {"93": 1600}},
+            {"lat": -33.4405, "lon": -70.6450, "comuna": "A", "direccion": "Cerca barata", "precios": {"A93": 1500}},
+            {"lat": -33.5000, "lon": -70.6500, "comuna": "B", "direccion": "Lejos", "precios": {"93": 1200}},
+        ]
+        camino = [[-33.44, -70.66 + i * 0.002] for i in range(11)]  # las rutas reales traen cientos de puntos
+        r = servicios.bencineras_en_ruta("1", camino, estaciones=estaciones)
+        self.assertEqual([b["direccion"] for b in r], ["Cerca barata", "Cerca cara"])  # la lejana no aparece
+        self.assertEqual(servicios.bencineras_en_ruta("8", camino, estaciones=estaciones), [])  # eléctrico
 
 
 class Sugerencias(unittest.TestCase):
-    def test_etiquetas_cortas_y_sin_repetir(self):
-        respuesta = {"features": [
-            {"properties": {"name": "Plaza de Armas", "city": "Santiago", "state": "RM", "countrycode": "CL"},
-             "geometry": {"coordinates": [-70.65, -33.43]}},
-            {"properties": {"name": "Plaza de Armas", "city": "Santiago", "countrycode": "CL"},
-             "geometry": {"coordinates": [-70.651, -33.431]}},
-            {"properties": {"name": "Obelisco", "city": "Buenos Aires", "country": "Argentina",
-                            "countrycode": "AR"}, "geometry": {"coordinates": [-58.38, -34.6]}},
-        ]}
-        with mock.patch.object(servicios, "_pedir_json", return_value=respuesta):
-            r = servicios.sugerencias("plaza")
-        self.assertEqual([s["etiqueta"] for s in r], ["Plaza de Armas · Santiago",
-                                                      "Obelisco · Buenos Aires, Argentina"])
+    respuesta = {"features": [
+        {"properties": {"name": "Plaza de Armas", "city": "Santiago", "state": "RM", "countrycode": "CL",
+                        "osm_key": "place", "type": "locality"}, "geometry": {"coordinates": [-70.65, -33.43]}},
+        {"properties": {"name": "Plaza de Armas", "city": "Santiago", "countrycode": "CL"},
+         "geometry": {"coordinates": [-70.651, -33.431]}},
+        {"properties": {"name": "Paradero Plaza de Armas", "osm_key": "highway", "osm_value": "bus_stop"},
+         "geometry": {"coordinates": [-70.652, -33.432]}},
+        {"properties": {"name": "Obelisco", "city": "Buenos Aires", "country": "Argentina", "countrycode": "AR",
+                        "osm_key": "tourism"}, "geometry": {"coordinates": [-58.38, -34.6]}},
+    ]}
+
+    def setUp(self):
+        servicios._cache_sugerencias.clear()
+
+    def test_etiquetas_con_icono_y_distancia_sin_repetir_ni_paraderos(self):
+        with mock.patch.object(servicios, "_pedir_json", return_value=self.respuesta):
+            r = servicios.sugerencias("plaza", cerca_de=(-33.43, -70.65))
+        self.assertEqual([s["etiqueta"] for s in r], ["🏙️  Plaza de Armas · Santiago · 0 m",
+                                                      "🏛️  Obelisco · Buenos Aires, Argentina · 1137,6 km"])
         self.assertEqual(r[0]["nombre"], "Plaza de Armas, Santiago")
         self.assertEqual((r[0]["lat"], r[0]["lon"]), (-33.43, -70.65))
+
+    def test_pide_a_photon_sin_paraderos_y_con_abreviaturas_expandidas(self):
+        with mock.patch.object(servicios, "_pedir_json", return_value={"features": []}) as pedir:
+            servicios.sugerencias("Av. Providencia #1234")
+        url = pedir.call_args[0][0]
+        self.assertIn("q=avenida+Providencia+1234", url)
+        self.assertIn("osm_tag=%21highway%3Abus_stop", url)
+
+    def test_memoria_evita_volver_a_preguntar_y_responde_al_instante(self):
+        with mock.patch.object(servicios, "_pedir_json", return_value=self.respuesta) as pedir:
+            servicios.sugerencias("plaza")
+            servicios.sugerencias("plaza")
+        self.assertEqual(pedir.call_count, 1)
+        rapidas = servicios.sugerencias_en_memoria("plaza de arm")
+        self.assertEqual([s["titulo"] for s in rapidas], ["Plaza de Armas"])
+        self.assertEqual(servicios.sugerencias_en_memoria("otra cosa"), [])
+
+    def test_normalizar_consulta(self):
+        self.assertEqual(servicios.normalizar_consulta("Av. Providencia #1234"), "avenida Providencia 1234")
+        self.assertEqual(servicios.normalizar_consulta("pje Los Aromos n°45"), "pasaje Los Aromos 45")
+        self.assertEqual(servicios.normalizar_consulta("Gral. Bustamante"), "general Bustamante")
+
+    def test_distancia_legible(self):
+        self.assertEqual(servicios.distancia_legible(0.43), "450 m")
+        self.assertEqual(servicios.distancia_legible(12.34), "12,3 km")
 
 
 class CarpetaDeDatos(unittest.TestCase):
