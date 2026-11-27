@@ -8,6 +8,15 @@ Pensada para que cualquier persona la use en 3 pasos, con botones grandes y text
 2. **Tu recorrido:** escribe direcciones (aparecen sugerencias) o haz clic en el mapa.
 3. **Resultado:** costo total, litros, distancia, tiempo y cuánto paga cada persona.
 
+<p align="center">
+  <img src="docs/captura-principal.jpg" alt="Ventana de la Calculadora de viaje: elección del vehículo y del combustible a la izquierda, y la ruta entre Plaza de Armas y Costanera Center dibujada en el mapa a la derecha" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/captura-resultado.png" alt="Resultado del viaje: costo total de $1.214, 0,8 litros, 8,1 km y 13 minutos; cada una de 3 personas paga $405; aviso de peajes y dos rutas para elegir, una de ellas sin peajes" width="420">
+  <br><em>Resultado: costo, cuánto paga cada uno, aviso de peajes y rutas para elegir.</em>
+</p>
+
 ## Funciones
 
 - Mapa con rutas reales por carretera y **2 o 3 rutas alternativas** (solo las que tardan

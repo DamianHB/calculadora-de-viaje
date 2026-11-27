@@ -11,6 +11,9 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    paths-ignore:      # cambiar solo textos o imágenes no vuelve a armar la app
+      - "README.md"
+      - "docs/**"
   workflow_dispatch:   # botón "Run workflow" para armarla a mano
 
 permissions:
