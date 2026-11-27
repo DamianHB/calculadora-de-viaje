@@ -1,0 +1,91 @@
+# Arma la Calculadora de viaje para macOS, Windows y Linux en los computadores de GitHub.
+#
+# - Cada vez que subes cambios a "main": corre las pruebas y arma las 3 versiones.
+#   Se descargan desde la pestaña "Actions" > la ejecución > "Artifacts".
+# - Cuando creas una etiqueta de versión (por ejemplo v1.0): además las publica en "Releases",
+#   con un enlace de descarga fijo para compartir.
+
+name: Construir la app
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:   # botón "Run workflow" para armarla a mano
+
+permissions:
+  contents: write      # necesario para publicar en Releases
+
+env:
+  PYTHONUTF8: "1"
+
+jobs:
+  construir:
+    name: ${{ matrix.nombre }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nombre: macOS (chip Apple)
+            os: macos-latest
+          - nombre: Windows
+            os: windows-latest
+          - nombre: Linux
+            os: ubuntu-22.04   # versión más antigua = funciona en más distribuciones
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Librerías del sistema que necesita Qt (solo Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 \
+            libxcb-keysyms1 libxcb-shape0 libnss3 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt -r requirements-build.txt
+
+      - name: Pruebas y armado de la app
+        run: python construir.py
+
+      - name: Guardar el resultado
+        uses: actions/upload-artifact@v4
+        with:
+          name: Calculadora de viaje - ${{ matrix.nombre }}
+          path: para_compartir/*
+          if-no-files-found: error
+
+  publicar:
+    name: Publicar en Releases
+    needs: construir
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Juntar las 3 versiones
+        uses: actions/download-artifact@v4
+        with:
+          path: para_compartir
+          merge-multiple: true
+
+      - name: Crear la publicación
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Calculadora de viaje ${{ github.ref_name }}
+          files: para_compartir/*
+          body: |
+            Descarga la versión para tu computador:
+            - **Mac con chip Apple (M1 o más nuevo):** `Calculadora-de-viaje-macOS-Apple.dmg`
+            - **Windows 10 / 11:** `Calculadora-de-viaje-Windows.zip`
+            - **Linux:** `Calculadora-de-viaje-Linux.tar.gz`
+
+            Cada archivo trae un **LEEME** con los pasos para instalarla.
+            La primera vez, el sistema mostrará un aviso de seguridad porque la app no está firmada:
+            en el LEEME se explica cómo abrirla igual (se hace una sola vez).

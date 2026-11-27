@@ -1,0 +1,3 @@
+# Solo para armar la aplicación independiente (python construir.py)
+pyinstaller==6.22.3
+pillow==11.3.0   # convierte el ícono PNG al formato de Windows

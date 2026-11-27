@@ -1,0 +1,17 @@
+# Archivos que se generan solos (no se suben)
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+para_compartir/
+
+# App de doble clic armada en este Mac (se reconstruye con actualizar_app.sh)
+Calculadora de viaje.app/
+
+# Datos personales: nunca subir la API key de Google
+config_mapa.json
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
