@@ -1,11 +1,14 @@
-# ⛽ Calculadora de viaje
+<p align="center"><img src="icono.png" alt="Ícono de NaviGo" width="96"></p>
+
+<h1 align="center">NaviGo</h1>
+<p align="center"><b>Tu viaje, con el costo real.</b></p>
 
 Aplicación de escritorio para saber **cuánto combustible y dinero gastarás en un viaje**, con un
 mapa al estilo de Google Maps y Waze. Pensada para usarse con los mínimos clics: escribes a dónde
 vas y la ruta, el costo y los peajes aparecen solos.
 
 <p align="center">
-  <img src="docs/captura-principal.jpg" alt="Calculadora de viaje: mapa a pantalla completa con la ruta de Plaza de Armas a Viña del Mar en cian, una ruta alternativa en gris, burbujas con tiempo y costo, bencineras con su precio y un panel flotante con el total de $20.894" width="100%">
+  <img src="docs/captura-principal.jpg" alt="NaviGo: mapa a pantalla completa con la ruta de Plaza de Armas a Viña del Mar en cian, una ruta alternativa en gris, burbujas con tiempo y costo, bencineras con su precio y un panel flotante con el total de $20.894" width="100%">
 </p>
 
 <p align="center">
@@ -51,9 +54,9 @@ En la página de **Releases** de este repositorio están las versiones listas pa
 
 | Sistema | Archivo |
 |---|---|
-| Mac con chip Apple (M1 o más nuevo), macOS 13+ | `Calculadora-de-viaje-macOS-Apple.dmg` |
-| Windows 10 / 11 (64 bits) | `Calculadora-de-viaje-Windows.zip` |
-| Linux de 64 bits (Ubuntu 22.04+ o similar) | `Calculadora-de-viaje-Linux.tar.gz` |
+| Mac con chip Apple (M1 o más nuevo), macOS 13+ | `NaviGo-macOS-Apple.dmg` |
+| Windows 10 / 11 (64 bits) | `NaviGo-Windows.zip` |
+| Linux de 64 bits (Ubuntu 22.04+ o similar) | `NaviGo-Linux.tar.gz` |
 
 Cada archivo trae un **LEEME** con los pasos de instalación. La primera vez, el sistema muestra
 un aviso de seguridad porque la app no está firmada; el LEEME explica cómo abrirla igual.

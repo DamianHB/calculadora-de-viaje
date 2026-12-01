@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Calculadora de viaje — cuánto combustible y dinero gastarás, con mapa.
+NaviGo — cuánto combustible y dinero gastarás, con mapa.
 
-Uso:  python3 calculadora_combustible_gui.py   (o doble clic en "Calculadora de viaje.app")
+Uso:  python3 calculadora_combustible_gui.py   (o doble clic en "NaviGo.app")
       Requiere PySide6 una vez:  python3 -m pip install --user PySide6==6.10.3
 
 Pensada para que cualquier persona la use en 3 pasos:
@@ -52,13 +52,13 @@ def configurar_registro():
     registro = logging.getLogger("calculadora")
     registro.setLevel(logging.INFO)
     registro.addHandler(manejador)
-    registro.info("Calculadora de viaje iniciada")
+    registro.info("NaviGo se inició")
 
 
 def main():
     configurar_registro()
     app = QApplication(sys.argv)
-    app.setApplicationName("Calculadora de viaje")
+    app.setApplicationName("NaviGo")
     icono = Path(__file__).with_name("icono.png")
     if icono.exists():
         app.setWindowIcon(QIcon(str(icono)))  # ícono en el Dock

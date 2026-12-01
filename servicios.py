@@ -13,6 +13,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -33,16 +34,29 @@ FUENTE_OSRM = "OSRM (OpenStreetMap)"
 FUENTE_GOOGLE = "Google Routes API"
 FUENTE_APROX = "Distancia aproximada (línea recta × 1,25)"
 
-def _carpeta_datos():
+def _carpeta_datos(nombre="NaviGo", nombre_linux="navigo"):
     """Carpeta donde cada sistema guarda los datos de las aplicaciones."""
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "CalculadoraDeViaje"
+        return Path.home() / "Library" / "Application Support" / nombre
     if sys.platform.startswith("win"):
-        return Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "CalculadoraDeViaje"
-    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "calculadora-de-viaje"
+        return Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") / nombre
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / nombre_linux
+
+
+def _traer_datos_anteriores(nueva, anterior):
+    """La app antes se llamaba "Calculadora de viaje": la primera vez se copian su historial, lugares
+    y ajustes a la carpeta de NaviGo (la carpeta anterior queda intacta, como respaldo)."""
+    if nueva.exists() or not anterior.is_dir():
+        return False
+    try:
+        shutil.copytree(anterior, nueva)
+        return True
+    except OSError:
+        return False
 
 
 CARPETA_DATOS = _carpeta_datos()
+_traer_datos_anteriores(CARPETA_DATOS, _carpeta_datos("CalculadoraDeViaje", "calculadora-de-viaje"))
 CONFIG = CARPETA_DATOS / "config_mapa.json"
 CONFIG_ANTIGUA = Path(__file__).with_name("config_mapa.json")
 
@@ -50,7 +64,7 @@ MARGEN_TIEMPO = 1.30   # alternativas: como máximo 30 % más lentas que la ruta
 MAX_RUTAS = 3          # nunca más de 3 opciones por tramo
 CENTRO_INICIAL = (-33.45, -70.66)  # Santiago
 
-USER_AGENT = "CalculadoraCombustible/1.0 (app de escritorio)"
+USER_AGENT = "NaviGo/2.0 (app de escritorio)"
 
 
 # ==========================================================================

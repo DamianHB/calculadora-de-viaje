@@ -7,7 +7,7 @@ dist/
 para_compartir/
 
 # App de doble clic armada en este Mac (se reconstruye con actualizar_app.sh)
-Calculadora de viaje.app/
+NaviGo.app/
 
 # Datos personales: nunca subir la API key de Google
 config_mapa.json

@@ -1,5 +1,5 @@
 """
-Ventana principal de la Calculadora de viaje, al estilo de Google Maps y Waze.
+Ventana principal de NaviGo, al estilo de Google Maps y Waze.
 
   * El mapa ocupa toda la ventana y encima flota un panel. En ventanas angostas el panel pasa
     abajo, como en el celular (diseño responsivo).
@@ -30,7 +30,7 @@ from calculadora_combustible import (
     resumen_viaje, tipo_por_velocidad,
 )
 from estilo import (
-    AYUDA_RUTA, EMOJI_COMBUSTIBLE, EMOJI_RUTA, EMOJI_VEHICULO, EQUIPAJE, ESCALAS_LETRA, KG_POR_PASAJERO,
+    AYUDA_RUTA, C, EMOJI_COMBUSTIBLE, EMOJI_RUTA, EMOJI_VEHICULO, EQUIPAJE, ESCALAS_LETRA, KG_POR_PASAJERO,
     NOMBRE_COMBUSTIBLE, NOMBRE_VEHICULO, UNIDAD_PLURAL, UNIDAD_TEXTO, Clicable, Ejecutor, estilo_escalado,
     etiqueta, insignia, limpiar_layout, sombra,
 )
@@ -233,7 +233,7 @@ class CampoLugar(QLineEdit):
 class Ventana(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Calculadora de viaje")
+        self.setWindowTitle("NaviGo")
         self.resize(1360, 860)
         self.setMinimumSize(640, 520)
 
@@ -373,7 +373,7 @@ class Ventana(QMainWindow):
 
         # Cabecera
         cab = QHBoxLayout()
-        cab.addWidget(etiqueta("⛽ Calculadora de viaje", "marca", ajustar=False))
+        cab.addWidget(etiqueta(f"Navi<span style='color:{C['acento']}'>Go</span>", "marca", ajustar=False, rica=True))
         cab.addStretch()
         cab.addWidget(boton("🕘", "icono", "Historial de viajes", self.abrir_historial))
         self.btn_menu = boton("⋯", "icono", "Más opciones")

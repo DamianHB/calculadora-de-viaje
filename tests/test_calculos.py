@@ -243,10 +243,23 @@ class CarpetaDeDatos(unittest.TestCase):
             self.assertIn("Application Support", str(servicios._carpeta_datos()))
         with mock.patch.object(servicios.sys, "platform", "win32"), \
              mock.patch.dict(servicios.os.environ, {"APPDATA": "C:/Users/x/AppData/Roaming"}):
-            self.assertEqual(servicios._carpeta_datos(), Path("C:/Users/x/AppData/Roaming/CalculadoraDeViaje"))
+            self.assertEqual(servicios._carpeta_datos(), Path("C:/Users/x/AppData/Roaming/NaviGo"))
         with mock.patch.object(servicios.sys, "platform", "linux"), \
              mock.patch.dict(servicios.os.environ, {"XDG_CONFIG_HOME": "/home/x/.config"}):
-            self.assertEqual(servicios._carpeta_datos(), Path("/home/x/.config/calculadora-de-viaje"))
+            self.assertEqual(servicios._carpeta_datos(), Path("/home/x/.config/navigo"))
+
+
+class NombreNuevo(unittest.TestCase):
+    def test_trae_los_datos_de_la_carpeta_con_el_nombre_anterior(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as raiz:
+            anterior, nueva = Path(raiz) / "CalculadoraDeViaje", Path(raiz) / "NaviGo"
+            anterior.mkdir()
+            (anterior / "historial.json").write_text("[]", encoding="utf-8")
+            self.assertTrue(servicios._traer_datos_anteriores(nueva, anterior))
+            self.assertTrue((nueva / "historial.json").exists())
+            self.assertTrue((anterior / "historial.json").exists())       # la anterior queda como respaldo
+            self.assertFalse(servicios._traer_datos_anteriores(nueva, anterior))   # solo la primera vez
 
 
 class Ajustes(unittest.TestCase):

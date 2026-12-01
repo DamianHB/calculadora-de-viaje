@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Arma la Calculadora de viaje como aplicación independiente para el sistema donde se ejecuta
+Arma NaviGo como aplicación independiente para el sistema donde se ejecuta
 (no hace falta tener Python instalado para usar el resultado).
 
 Uso:
@@ -8,9 +8,9 @@ Uso:
     python3 construir.py
 
 Resultado en la carpeta para_compartir/:
-    macOS    Calculadora-de-viaje-macOS-<chip>.dmg
-    Windows  Calculadora-de-viaje-Windows.zip
-    Linux    Calculadora-de-viaje-Linux.tar.gz
+    macOS    NaviGo-macOS-<chip>.dmg
+    Windows  NaviGo-Windows.zip
+    Linux    NaviGo-Linux.tar.gz
 
 Cada paquete incluye un archivo LEEME con las instrucciones de instalación.
 GitHub Actions usa este mismo script (ver .github/workflows/construir.yml).
@@ -26,13 +26,13 @@ import tarfile
 import unittest
 from pathlib import Path
 
-NOMBRE = "Calculadora de viaje"
-ARCHIVO = "Calculadora-de-viaje"
+NOMBRE = "NaviGo"
+ARCHIVO = "NaviGo"
 RAIZ = Path(__file__).resolve().parent
 TRABAJO = RAIZ / "build"
 SALIDA = RAIZ / "para_compartir"
 
-LEEME_MAC = """CALCULADORA DE VIAJE
+LEEME_MAC = """NAVIGO
 Calcula cuánto combustible y dinero gastarás en un viaje.
 
 QUÉ NECESITAS
@@ -41,9 +41,9 @@ QUÉ NECESITAS
 - Conexión a internet (para el mapa, las rutas y el precio de la bencina).
 
 CÓMO INSTALARLA
-1. Arrastra "Calculadora de viaje" a la carpeta "Applications" (Aplicaciones)
+1. Arrastra "NaviGo" a la carpeta "Applications" (Aplicaciones)
    que aparece al lado en esta misma ventana.
-2. Abre la carpeta Aplicaciones y haz doble clic en "Calculadora de viaje".
+2. Abre la carpeta Aplicaciones y haz doble clic en "NaviGo".
 
 LA PRIMERA VEZ QUE LA ABRES
 Como la app no viene de la App Store, el Mac va a mostrar un aviso de seguridad
@@ -52,7 +52,7 @@ Como la app no viene de la App Store, el Mac va a mostrar un aviso de seguridad
   En macOS 15 (Sequoia) o más nuevo:
    1. En el aviso, presiona "Listo" (o "Aceptar").
    2. Abre "Ajustes del Sistema" > "Privacidad y seguridad".
-   3. Baja hasta el final: verás "Se bloqueó Calculadora de viaje".
+   3. Baja hasta el final: verás "Se bloqueó NaviGo".
       Presiona "Abrir igualmente" y confirma con tu contraseña o Touch ID.
    4. En el siguiente aviso, presiona "Abrir igualmente".
 
@@ -63,7 +63,7 @@ Como la app no viene de la App Store, el Mac va a mostrar un aviso de seguridad
 Esto se hace una sola vez. Después se abre normal con doble clic.
 """
 
-LEEME_WINDOWS = """CALCULADORA DE VIAJE
+LEEME_WINDOWS = """NAVIGO
 Calcula cuánto combustible y dinero gastarás en un viaje.
 
 QUÉ NECESITAS
@@ -73,8 +73,8 @@ QUÉ NECESITAS
 CÓMO INSTALARLA
 1. Haz clic derecho sobre el archivo .zip descargado y elige "Extraer todo...".
 2. Elige dónde dejarla (por ejemplo, Documentos) y presiona "Extraer".
-3. Entra a la carpeta "Calculadora de viaje" y haz doble clic en
-   "Calculadora de viaje.exe".
+3. Entra a la carpeta "NaviGo" y haz doble clic en
+   "NaviGo.exe".
    Consejo: clic derecho sobre el .exe > "Enviar a" > "Escritorio (crear acceso directo)"
    para tenerla siempre a mano.
 
@@ -86,7 +86,7 @@ Esto se hace una sola vez.
 No borres ni muevas los otros archivos de la carpeta: la app los necesita.
 """
 
-LEEME_LINUX = """CALCULADORA DE VIAJE
+LEEME_LINUX = """NAVIGO
 Calcula cuánto combustible y dinero gastarás en un viaje.
 
 QUÉ NECESITAS
@@ -94,9 +94,9 @@ QUÉ NECESITAS
 - Conexión a internet (para el mapa, las rutas y el precio de la bencina).
 
 CÓMO INSTALARLA
-1. Descomprime el archivo:   tar -xzf Calculadora-de-viaje-Linux.tar.gz
-2. Abre la app:              "./Calculadora de viaje/Calculadora de viaje"
-   (o haz doble clic en el archivo "Calculadora de viaje" dentro de la carpeta;
+1. Descomprime el archivo:   tar -xzf NaviGo-Linux.tar.gz
+2. Abre la app:              "./NaviGo/NaviGo"
+   (o haz doble clic en el archivo "NaviGo" dentro de la carpeta;
    si no abre, clic derecho > Propiedades > Permisos > "Permitir ejecutar").
 
 SI ALGO NO SE VE BIEN
@@ -129,7 +129,7 @@ def pyinstaller():
     ejecutar(
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed",
         "--name", NOMBRE, "--icon", icono,
-        "--osx-bundle-identifier", "cl.calculadora-de-viaje",
+        "--osx-bundle-identifier", "cl.navigo.app",
         "--add-data", f"{RAIZ / 'icono.png'}{os.pathsep}.",
         "--exclude-module", "tkinter", "--exclude-module", "unittest", "--exclude-module", "pyflakes",
         "--workpath", TRABAJO / "pyinstaller", "--distpath", TRABAJO / "dist", "--specpath", TRABAJO,

@@ -1,4 +1,4 @@
-# Arma la Calculadora de viaje para macOS, Windows y Linux en los computadores de GitHub.
+# Arma NaviGo para macOS, Windows y Linux en los computadores de GitHub.
 #
 # - Cada vez que subes cambios a "main": corre las pruebas y arma las 3 versiones.
 #   Se descargan desde la pestaña "Actions" > la ejecución > "Artifacts".
@@ -62,7 +62,7 @@ jobs:
       - name: Guardar el resultado
         uses: actions/upload-artifact@v4
         with:
-          name: Calculadora de viaje - ${{ matrix.nombre }}
+          name: NaviGo - ${{ matrix.nombre }}
           path: para_compartir/*
           if-no-files-found: error
 
@@ -81,13 +81,13 @@ jobs:
       - name: Crear la publicación
         uses: softprops/action-gh-release@v2
         with:
-          name: Calculadora de viaje ${{ github.ref_name }}
+          name: NaviGo ${{ github.ref_name }}
           files: para_compartir/*
           body: |
             Descarga la versión para tu computador:
-            - **Mac con chip Apple (M1 o más nuevo):** `Calculadora-de-viaje-macOS-Apple.dmg`
-            - **Windows 10 / 11:** `Calculadora-de-viaje-Windows.zip`
-            - **Linux:** `Calculadora-de-viaje-Linux.tar.gz`
+            - **Mac con chip Apple (M1 o más nuevo):** `NaviGo-macOS-Apple.dmg`
+            - **Windows 10 / 11:** `NaviGo-Windows.zip`
+            - **Linux:** `NaviGo-Linux.tar.gz`
 
             Cada archivo trae un **LEEME** con los pasos para instalarla.
             La primera vez, el sistema mostrará un aviso de seguridad porque la app no está firmada:
